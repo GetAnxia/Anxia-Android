@@ -1,0 +1,39 @@
+.gradle/
+.idea/
+local.properties
+**/build/
+captures/
+*.iml
+*.log
+dist/
+.toolchains/*
+!.toolchains/wheels/
+!.toolchains/wheels/*.whl
+.downloads/
+dependency-*.html
+dependency-*.xml
+
+# Generated / compiled binary artifacts (rebuilt by build.ps1 and tools/export-runtime.py)
+app/src/main/assets/runtime/oas-runtime.zip
+app/src/main/jniLibs/
+
+# Local test/audit outputs and internal handoff notes
+engine-audit-*.json
+perf-system-audit-*.json
+MIGRATION_HANDOFF.txt
+THIRD_PARTY.md
+VALIDATION.md
+
+# Local release signing secrets (NEVER commit)
+keystore/
+*.jks
+*.keystore
+
+# Python & OS clutter
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db
+
+.kotlin/
