@@ -17,7 +17,7 @@ import pyclipper
 
 
 project = Path(__file__).resolve().parents[1]
-assets = project / 'app/src/main/assets/runtime'
+assets = project / 'dist/update'
 manifest = json.loads((assets / 'manifest.json').read_text(encoding='utf-8'))
 archive_path = assets / 'oas-runtime.zip'
 assert hashlib.sha256(archive_path.read_bytes()).hexdigest() == manifest['archiveSha256']

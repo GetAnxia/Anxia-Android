@@ -20,7 +20,7 @@ import com.oas.android.RuntimeUpdater
 
 @Composable
 fun SettingsScreen(controller: OasController, onDevice: () -> Unit, onEdit: (String) -> Unit, onInfo: (String, String) -> Unit) {
-    var showUpdateDialog by remember { mutableStateOf(false) }
+    var showUpdateDialog by remember { mutableStateOf(controller.localRuntimeVersion == "未安装") }
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(12.dp),
@@ -124,7 +124,7 @@ fun SettingsScreen(controller: OasController, onDevice: () -> Unit, onEdit: (Str
 
 @Composable
 private fun UpdateDialog(controller: OasController, onDismiss: () -> Unit) {
-    var showSourceConfig by remember { mutableStateOf(false) }
+    var showSourceConfig by remember { mutableStateOf(!controller.hasUpdateToken) }
     var manifestInput by remember(controller.updateManifestUrl) { mutableStateOf(controller.updateManifestUrl) }
     var mirrorInput by remember(controller.updateMirrorPrefix) { mutableStateOf(controller.updateMirrorPrefix) }
     var tokenInput by remember { mutableStateOf("") }
@@ -137,6 +137,9 @@ private fun UpdateDialog(controller: OasController, onDismiss: () -> Unit) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("客户端版本：Anxia ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)
                 Text("当前脚本包：${controller.localRuntimeVersion}", style = MaterialTheme.typography.bodyMedium)
+                if(controller.localRuntimeVersion == "未安装") {
+                    Text("首次使用：保存可读取 GetAnxia/OAS 的只读 Token，检查更新并安装脚本，完成后重启。", style = MaterialTheme.typography.bodySmall)
+                }
                 if(controller.updateStatus.isNotBlank()) {
                     Text(
                         controller.updateStatus,
@@ -209,7 +212,7 @@ private fun UpdateDialog(controller: OasController, onDismiss: () -> Unit) {
                 info?.hasRuntimeUpdate == true -> Button(
                     onClick = controller::applyRuntimeUpdate,
                     enabled = !controller.updateBusy && !controller.active
-                ) { Text("更新脚本") }
+                ) { Text(if(controller.localRuntimeVersion == "未安装") "安装脚本" else "更新脚本") }
                 else -> Button(
                     onClick = controller::checkUpdates,
                     enabled = !controller.updateBusy

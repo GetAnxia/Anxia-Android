@@ -11,5 +11,5 @@ source = args.source.resolve()
 exporter = source / 'dev_tools/export_android_runtime.py'
 if not exporter.is_file():
     parser.error('The Anxia source must include dev_tools/export_android_runtime.py')
-output = Path(__file__).resolve().parents[1] / 'app/src/main/assets/runtime'
+output = Path(__file__).resolve().parents[1] / 'dist/update'
 subprocess.run([sys.executable, str(exporter), '--source', str(source), '--output', str(output)], check=True)

@@ -9,7 +9,7 @@ android {
         applicationId = "com.oas.anxia"
         minSdk = 28
         targetSdk = 35
-        versionCode = 15
+        versionCode = 16
         versionName = "1.0.5"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
@@ -38,6 +38,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 }
+val verifyPrivateRuntimeExcluded = tasks.register("verifyPrivateRuntimeExcluded") {
+    doLast {
+        check(!file("src/main/assets/runtime").walkTopDown().any { it.isFile }) {
+            "Private runtime files must not be bundled in the public APK. Export them to dist/update."
+        }
+    }
+}
+tasks.named("preBuild") { dependsOn(verifyPrivateRuntimeExcluded) }
 chaquopy {
     defaultConfig {
         version = "3.10"
@@ -85,4 +93,5 @@ dependencies {
     implementation("org.opencv:opencv:4.12.0")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20160810")
 }

@@ -22,7 +22,7 @@ import kotlinx.coroutines.delay
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OasAppScreen(controller: OasController) {
-    var destination by rememberSaveable { mutableIntStateOf(0) }
+    var destination by rememberSaveable { mutableIntStateOf(if(controller.localRuntimeVersion == "未安装") 2 else 0) }
     var showWorkspace by rememberSaveable { mutableStateOf(false) }
     var homeTab by rememberSaveable { mutableIntStateOf(0) }
     var workspaceTask by rememberSaveable { mutableStateOf<String?>(null) }

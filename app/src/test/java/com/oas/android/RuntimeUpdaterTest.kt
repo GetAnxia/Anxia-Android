@@ -8,6 +8,18 @@ import org.junit.Test
 import java.io.IOException
 
 class RuntimeUpdaterTest {
+    @Test
+    fun retiredPublicSourcesMigrateToPrivateRelease() {
+        listOf("", "https://github.com/GetAnxia/Anxia-Android.git",
+            "https://github.com/GetAnxia/Anxia-Android/releases/download/android-runtime/update.json",
+            "https://github.com/GetAnxia/Anxia-Android/releases/download/v1.0.5/update.json",
+            "https://github.com/GetAnxia/OAS.git").forEach {
+            assertEquals(RuntimeUpdater.DEFAULT_MANIFEST_URL, RuntimeUpdater.normalizeManifestUrl(it))
+        }
+        assertEquals("https://example.com/update.json", RuntimeUpdater.normalizeManifestUrl(" https://example.com/update.json "))
+        assertEquals(RuntimeUpdater.DEFAULT_MANIFEST_URL, RuntimeUpdater.normalizeManifestUrl(RuntimeUpdater.DEFAULT_MANIFEST_URL))
+    }
+
     private val shaA = "c6799df710856f5f375c87b9caf885965253812bc5ea9199428439136883e97f"
     private val shaB = "4767bf3dc3086f5f375c87b9caf885965253812bc5ea9199428439136883e97f"
 

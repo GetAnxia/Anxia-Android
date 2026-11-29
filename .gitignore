@@ -14,7 +14,7 @@ dependency-*.html
 dependency-*.xml
 
 # Generated / compiled binary artifacts (rebuilt by build.ps1 and tools/export-runtime.py)
-app/src/main/assets/runtime/oas-runtime.zip
+app/src/main/assets/runtime/
 app/src/main/jniLibs/
 
 # Local test/audit outputs and internal handoff notes

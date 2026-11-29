@@ -32,6 +32,16 @@ data class RemoteUpdateInfo(
 
 object RuntimeUpdater {
     const val DEFAULT_MANIFEST_URL = GithubUpdateSource.RELEASE_URL
+    internal fun normalizeManifestUrl(address: String): String {
+        val value = address.trim().trimEnd('/')
+        return when(value.lowercase(Locale.ROOT)) {
+            "", "https://github.com/getanxia/oas.git", "https://github.com/getanxia/oas",
+            "https://github.com/getanxia/anxia-android.git", "https://github.com/getanxia/anxia-android",
+            "https://github.com/getanxia/anxia-android/releases/download/android-runtime/update.json",
+            "https://github.com/getanxia/anxia-android/releases/download/v1.0.5/update.json" -> DEFAULT_MANIFEST_URL
+            else -> value
+        }
+    }
     const val FALLBACK_SITE_BASE = "https://gitcode.com/kongdr418/oasa-releases/releases/download/latest"
     const val FALLBACK_MANIFEST_URL = "$FALLBACK_SITE_BASE/update.json"
     const val FALLBACK_RUNTIME_ARCHIVE_URL = "$FALLBACK_SITE_BASE/oas-runtime.zip"
@@ -153,21 +163,17 @@ object RuntimeUpdater {
 
     fun localRuntimeInfo(context: Context): LocalRuntimeInfo {
         val root = File(context.filesDir, "oas-engine")
+        if(!com.oas.android.engine.TaskEngine.isRuntimeInstalled(root)) return LocalRuntimeInfo("未安装", "")
+        val sha = File(root, ".source-sha256").readText(Charsets.UTF_8).trim()
         val hot = File(root, ".hot-update.json")
         if(hot.isFile) {
             try {
                 val obj = JSONObject(hot.readText(Charsets.UTF_8))
-                val sha = obj.optString("archiveSha256", "").trim()
                 val ver = obj.optString("runtimeVersion", "").trim()
-                if(sha.isNotEmpty()) return LocalRuntimeInfo(ver.ifBlank { "已热更" }, sha)
+                if(sha.equals(obj.optString("archiveSha256", ""), ignoreCase = true)) return LocalRuntimeInfo(ver.ifBlank { "已安装" }, sha)
             } catch(_: Exception) { }
         }
-        val marker = File(root, ".source-sha256")
-        val sha = if(marker.isFile) try { marker.readText(Charsets.UTF_8).trim() } catch(_: Exception) { "" } else ""
-        val fallbackSha = if(sha.isNotEmpty()) sha else try {
-            context.assets.open("runtime/manifest.json").use { JSONObject(it.readBytes().decodeToString()).optString("archiveSha256", "") }
-        } catch(_: Exception) { "" }
-        return LocalRuntimeInfo("内置 (${BuildConfig.VERSION_NAME})", fallbackSha)
+        return LocalRuntimeInfo("已安装 (${sha.take(12)})", sha)
     }
 
     private fun applyMirror(rawUrl: String, mirrorPrefix: String): String {
@@ -237,7 +243,7 @@ object RuntimeUpdater {
     }
 
     fun checkUpdate(context: Context, manifestUrl: String, mirrorPrefix: String, githubToken: String = ""): RemoteUpdateInfo {
-        val rawManifest = manifestUrl.ifBlank { DEFAULT_MANIFEST_URL }
+        val rawManifest = normalizeManifestUrl(manifestUrl)
         val privateGithub = rawManifest == DEFAULT_MANIFEST_URL
         val primaryTarget = applyMirror(rawManifest, mirrorPrefix)
         val canFallback = isOfficialGithubUrl(rawManifest) && !primaryTarget.startsWith(FALLBACK_SITE_BASE, ignoreCase = true)

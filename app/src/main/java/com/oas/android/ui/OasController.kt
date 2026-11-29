@@ -113,7 +113,7 @@ class OasController(private val activity: Activity) {
     var incomeLoading by mutableStateOf(false); private set
     var incomeError by mutableStateOf(""); private set
     var localRuntimeVersion by mutableStateOf(RuntimeUpdater.localRuntimeInfo(activity).version); private set
-    var updateManifestUrl by mutableStateOf(preferences.getString("updateManifestUrl", "").orEmpty().ifBlank { RuntimeUpdater.DEFAULT_MANIFEST_URL }); private set
+    var updateManifestUrl by mutableStateOf(RuntimeUpdater.normalizeManifestUrl(preferences.getString("updateManifestUrl", "").orEmpty())); private set
     var hasUpdateToken by mutableStateOf(updateTokenStore.hasToken()); private set
     var updateMirrorPrefix by mutableStateOf(preferences.getString("updateMirrorPrefix", "") ?: ""); private set
     var remoteUpdate by mutableStateOf<RemoteUpdateInfo?>(null); private set
@@ -832,7 +832,7 @@ class OasController(private val activity: Activity) {
     fun openTools() { activity.startActivity(Intent(activity, ToolsActivity::class.java)) }
     fun saveUpdateSource(manifestUrl: String, mirrorPrefix: String) {
         if(updateBusy) return
-        updateManifestUrl = manifestUrl.trim().ifBlank { RuntimeUpdater.DEFAULT_MANIFEST_URL }
+        updateManifestUrl = RuntimeUpdater.normalizeManifestUrl(manifestUrl)
         updateMirrorPrefix = mirrorPrefix.trim()
         preferences.edit()
             .putString("updateManifestUrl", updateManifestUrl)
