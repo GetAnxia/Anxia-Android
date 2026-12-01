@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -45,6 +46,8 @@ class OasxFormModel(
     private var initialSnapshot = JSONObject(initialValue.toString())
     val working: JSONObject = JSONObject(initialValue.toString())
     var version by mutableIntStateOf(0)
+        private set
+    var resetVersion by mutableIntStateOf(0)
         private set
     val dirtyPaths = mutableStateMapOf<String, Boolean>()
     val invalidPaths = mutableStateMapOf<String, String>()
@@ -80,6 +83,7 @@ class OasxFormModel(
         fresh.keys().forEach { k -> working.put(k, fresh.get(k)) }
         dirtyPaths.clear()
         invalidPaths.clear()
+        resetVersion++
         version++
     }
 
@@ -186,6 +190,7 @@ fun OasxTaskParameterPanel(
     var showImportDialog by remember { mutableStateOf(false) }
     val scrollTrigger = form?.version ?: 0
     val dirtyCount = remember(form, scrollTrigger) { form?.dirtyPaths?.size ?: 0 }
+    val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
     fun save(runAfter: Boolean) {
         val currentForm = form ?: return
@@ -201,7 +206,7 @@ fun OasxTaskParameterPanel(
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
         // OASX TaskParameterPanel header row
         Row(
             Modifier
@@ -314,13 +319,13 @@ fun OasxTaskParameterPanel(
         }
 
         // OASX ArgsDraftBar when changes are staged, or subtle save prompt
-        if(dirtyCount > 0 && form != null) {
+        if(dirtyCount > 0 && form != null && !keyboardVisible) {
             Surface(
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Row(
-                    Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 12.dp, vertical = 10.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -787,8 +792,9 @@ private fun OasxSchemaField(
                 }
                 else -> {
                     val initialText = if(liveValue == null || liveValue == JSONObject.NULL) "" else liveValue.toString()
-                    var text by remember(path, version) { mutableStateOf(initialText) }
-                    var inputError by remember(path, version) { mutableStateOf<String?>(null) }
+                    // Keep incomplete edits until the user discards the draft or loads another form.
+                    var text by remember(model, path, model.resetVersion) { mutableStateOf(initialText) }
+                    var inputError by remember(model, path, model.resetVersion) { mutableStateOf<String?>(null) }
                     val isPassword = name.lowercase().matches(Regex(".*(password|token|secret).*"))
                     val isMultiLine = type == "multi_line"
                     val keyboardType = when(type) {

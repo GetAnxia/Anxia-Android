@@ -84,7 +84,7 @@ fun OasAppScreen(controller: OasController) {
                     },
                     bottomBar = { if(!wide) AppBottomNavigation(destination) { destination = it } }
                 ) { padding ->
-                    Row(Modifier.fillMaxSize().padding(padding)) {
+                    Row(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
                         if(wide) {
                             AppNavigationRail(destination) { destination = it }
                             VerticalDivider()
